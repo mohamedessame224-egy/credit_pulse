@@ -1,0 +1,114 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'لوحة التحكم' if lang == 'ar' else 'Dashboard' }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 animate-in">
+    <div>
+        <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 0;">
+            <i class="fas fa-tachometer-alt me-2" style="color: var(--nbe-gold-dark);"></i>
+            {{ 'لوحة التحكم' if lang == 'ar' else 'Dashboard' }}
+        </h4>
+        <p style="color: var(--text-secondary); font-size: 13px; margin: 4px 0 0;">
+            {{ 'Phase 1: قاعدة بيانات + مصادقة + إدارات + بنك أسئلة' if lang == 'ar' else 'Phase 1: Database + Auth + Departments + Question Bank' }}
+        </p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl col-md-4 animate-in">
+        <div class="stat-card navy">
+            <div class="stat-icon navy"><i class="fas fa-building"></i></div>
+            <div class="stat-value">{{ active_departments_count }}</div>
+            <div class="stat-label">{{ 'إدارات نشطة' if lang == 'ar' else 'Active departments' }}</div>
+        </div>
+    </div>
+    <div class="col-xl col-md-4 animate-in delay-1">
+        <div class="stat-card gold">
+            <div class="stat-icon gold"><i class="fas fa-list-ul"></i></div>
+            <div class="stat-value">{{ active_questions_count }}</div>
+            <div class="stat-label">{{ 'أسئلة نشطة في البنك' if lang == 'ar' else 'Active questions in bank' }}</div>
+        </div>
+    </div>
+    <div class="col-xl col-md-4 animate-in delay-2">
+        <div class="stat-card green">
+            <div class="stat-icon green"><i class="fas fa-user-shield"></i></div>
+            <div class="stat-value">{{ admins_count }}</div>
+            <div class="stat-label">{{ 'مستخدمو النظام' if lang == 'ar' else 'System admins' }}</div>
+        </div>
+    </div>
+    <div class="col-xl col-md-4 animate-in delay-2">
+        <div class="stat-card purple">
+            <div class="stat-icon purple"><i class="fas fa-poll"></i></div>
+            <div class="stat-value">{{ surveys_count }}</div>
+            <div class="stat-label">{{ 'إجمالي الاستبيانات' if lang == 'ar' else 'Total surveys' }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="cp-card mb-4 animate-in">
+    <div class="cp-card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+        {% if current_survey %}
+        <div>
+            <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase;">
+                <i class="fas fa-broadcast-tower me-1" style="color:#16803c;"></i>
+                {{ 'الاستبيان المنشور حاليًا' if lang == 'ar' else 'Currently published survey' }}
+            </div>
+            <div style="font-weight:700; color:var(--nbe-navy); font-size:16px;">
+                {{ current_survey.title_ar if lang == 'ar' else current_survey.title_en }}
+                <span class="badge" style="background:rgba(27,58,107,.08); color:var(--nbe-navy); font-size:11px;">v{{ current_survey.version }}</span>
+            </div>
+        </div>
+        <a href="{{ url_for('surveys.builder', survey_id=current_survey.id) }}" class="btn-outline-cp" style="padding:6px 14px; font-size:13px;">
+            {{ 'فتح' if lang == 'ar' else 'Open' }}
+        </a>
+        <a href="{{ url_for('analytics.survey_dashboard', survey_id=current_survey.id) }}" class="btn-primary-cp" style="padding:6px 14px; font-size:13px;">
+            <i class="fas fa-chart-line"></i> {{ 'التحليلات' if lang == 'ar' else 'Analytics' }}
+        </a>
+        {% else %}
+        <div>
+            <div style="font-weight:600; color:var(--text-secondary);">
+                <i class="fas fa-info-circle me-2"></i>
+                {{ 'لا يوجد استبيان منشور حاليًا' if lang == 'ar' else 'No survey is currently published' }}
+            </div>
+        </div>
+        <a href="{{ url_for('surveys.list_surveys') }}" class="btn-primary-cp" style="padding:6px 14px; font-size:13px;">
+            {{ 'إدارة الاستبيانات' if lang == 'ar' else 'Manage surveys' }}
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="cp-card animate-in">
+    <div class="cp-card-header">
+        <h5><i class="fas fa-history me-2"></i>{{ 'آخر العمليات' if lang == 'ar' else 'Recent activity' }}</h5>
+    </div>
+    <div class="cp-card-body p-0">
+        {% if recent_logs %}
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>{{ 'الوقت' if lang == 'ar' else 'Time' }}</th>
+                    <th>{{ 'المستخدم' if lang == 'ar' else 'Admin' }}</th>
+                    <th>{{ 'العملية' if lang == 'ar' else 'Action' }}</th>
+                    <th>{{ 'الكيان' if lang == 'ar' else 'Entity' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in recent_logs %}
+                <tr>
+                    <td style="font-size:12px; color:var(--text-secondary);">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ log.admin_username or '-' }}</td>
+                    <td>{{ log.action }}</td>
+                    <td>{{ log.entity_type }}{% if log.entity_id %} #{{ log.entity_id }}{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="p-4 text-center" style="color: var(--text-muted);">
+            {{ 'لا توجد عمليات بعد' if lang == 'ar' else 'No activity yet' }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

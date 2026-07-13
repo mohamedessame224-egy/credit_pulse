@@ -1,0 +1,82 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'إعدادات الذكاء الاصطناعي' if lang == 'ar' else 'AI Settings' }}{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4 animate-in">
+    <a href="{{ url_for('ai.index') }}" style="font-size:13px; color:var(--text-secondary); text-decoration:none;">
+        <i class="fas fa-arrow-{{ 'left' if lang == 'ar' else 'right' }}"></i>
+        {{ 'مركز الذكاء الاصطناعي' if lang == 'ar' else 'AI Center' }}
+    </a>
+</div>
+
+<div class="mb-4">
+    <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 0;">
+        <i class="fas fa-cog me-2" style="color: var(--nbe-gold-dark);"></i>
+        {{ 'إعدادات الذكاء الاصطناعي' if lang == 'ar' else 'AI Settings' }}
+    </h4>
+    <p style="color:var(--text-secondary); font-size:13px; margin:4px 0 0;">
+        {{ 'اضبط مفتاح Gemini API من هنا مباشرة - من غير ما تحتاج تعدّل أي كود أو ملف .env على السيرفر.' if lang == 'ar'
+           else "Configure the Gemini API key here directly - no code or .env editing needed on the server." }}
+    </p>
+</div>
+
+<div class="cp-card mb-4" style="max-width:600px;">
+    <div class="cp-card-body">
+        {% if ai_configured %}
+        <div class="alert alert-success mb-3" style="font-size:13px; border-radius:8px;">
+            <i class="fas fa-check-circle me-2"></i>
+            {{ 'الذكاء الاصطناعي مُفعّل وجاهز للاستخدام.' if lang == 'ar' else 'AI is configured and ready to use.' }}
+        </div>
+        {% else %}
+        <div class="alert alert-warning mb-3" style="font-size:13px; border-radius:8px;">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            {{ 'لسه مفيش مفتاح API مُضاف. أضف واحد تحت عشان تقدر تستخدم مركز الذكاء الاصطناعي.' if lang == 'ar'
+               else 'No API key added yet. Add one below to start using the AI Center.' }}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="cp-form-group">
+                <label class="cp-label">Gemini API Key</label>
+                {% if masked_key %}
+                <div style="font-size:12px; color:var(--text-secondary); margin-bottom:6px; font-family:monospace;">
+                    {{ 'المفتاح الحالي:' if lang == 'ar' else 'Current key:' }} {{ masked_key }}
+                </div>
+                {% endif %}
+                <input type="password" name="api_key" class="cp-input"
+                       placeholder="{{ 'اتركه فاضي عشان تسيب المفتاح الحالي زي ما هو' if lang == 'ar' else 'Leave blank to keep the current key unchanged' }}"
+                       autocomplete="off">
+                <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
+                    {{ 'مجاني - احصل عليه من' if lang == 'ar' else 'Free - get one from' }}
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>
+                </div>
+            </div>
+
+            <div class="cp-form-group">
+                <label class="cp-label">{{ 'النموذج (اختياري)' if lang == 'ar' else 'Model (optional)' }}</label>
+                <input type="text" name="model_name" class="cp-input"
+                       value="{{ ai_settings.model_name if ai_settings and ai_settings.model_name else '' }}"
+                       placeholder="{{ default_model }}">
+                <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
+                    {{ 'سيبه فاضي لاستخدام الافتراضي:' if lang == 'ar' else 'Leave blank to use the default:' }} {{ default_model }}
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary-cp w-100 justify-content-center mt-2" style="padding:12px;">
+                <i class="fas fa-save"></i> {{ 'حفظ' if lang == 'ar' else 'Save' }}
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="cp-card" style="max-width:600px;">
+    <div class="cp-card-body" style="font-size:12px; color:var(--text-secondary); line-height:1.8;">
+        <i class="fas fa-shield-alt me-1" style="color:var(--nbe-gold-dark);"></i>
+        {{ 'المفتاح بيتخزن مشفّرًا في قاعدة البيانات، مش نص صريح. لو غيّرت SECRET_KEY بتاع السيرفر يومًا، هتحتاج تدخل المفتاح تاني.'
+           if lang == 'ar' else
+           "The key is stored encrypted in the database, not in plain text. If the server's SECRET_KEY is ever rotated, you'll need to re-enter the key." }}
+    </div>
+</div>
+{% endblock %}

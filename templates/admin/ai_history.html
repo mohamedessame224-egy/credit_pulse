@@ -1,0 +1,50 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'سجل الذكاء الاصطناعي' if lang == 'ar' else 'AI History' }}{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4 animate-in">
+    <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 0;">
+        <i class="fas fa-history me-2" style="color: var(--nbe-gold-dark);"></i>
+        {{ 'سجل عمليات الذكاء الاصطناعي' if lang == 'ar' else 'AI History' }}
+    </h4>
+</div>
+
+<div class="cp-card">
+    <div class="cp-card-body p-0">
+        <table class="table mb-0">
+            <thead><tr>
+                <th>{{ 'النوع' if lang == 'ar' else 'Type' }}</th>
+                <th>{{ 'المستخدم' if lang == 'ar' else 'User' }}</th>
+                <th>{{ 'الوقت' if lang == 'ar' else 'Time' }}</th>
+                <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                <th>{{ 'النموذج' if lang == 'ar' else 'Model' }}</th>
+                <th>{{ 'Tokens' }}</th>
+                <th>{{ 'المدة' if lang == 'ar' else 'Duration' }}</th>
+            </tr></thead>
+            <tbody>
+                {% for a in records %}
+                <tr>
+                    <td><span class="badge" style="background:rgba(27,58,107,.08); color:var(--nbe-navy); font-size:11px;">{{ a.analysis_type }}</span></td>
+                    <td style="font-size:12px;">{{ a.requested_by_username or '-' }}</td>
+                    <td style="font-size:12px; color:var(--text-secondary);">{{ a.created_at.strftime('%Y-%m-%d %H:%M') if a.created_at else '-' }}</td>
+                    <td>
+                        {% if a.status == 'DONE' %}
+                        <span class="badge" style="background:rgba(34,197,94,.12); color:#16803c;">{{ 'تم' if lang == 'ar' else 'Done' }}</span>
+                        {% elif a.status == 'FAILED' %}
+                        <span class="badge" style="background:rgba(239,68,68,.12); color:#b91c1c;" title="{{ a.error_message or '' }}">{{ 'فشل' if lang == 'ar' else 'Failed' }}</span>
+                        {% else %}
+                        <span class="badge" style="background:rgba(200,169,81,.15); color:#92730f;">{{ a.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size:12px;">{{ a.model_used or '-' }}</td>
+                    <td style="font-size:12px;">{{ a.tokens_used or '-' }}</td>
+                    <td style="font-size:12px;">{{ (a.duration_ms / 1000)|round(2) if a.duration_ms else '-' }}{{ 's' if a.duration_ms else '' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center p-4" style="color:var(--text-muted);">{{ 'لا توجد عمليات بعد' if lang == 'ar' else 'No AI operations yet' }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

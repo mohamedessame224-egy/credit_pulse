@@ -1,0 +1,26 @@
+Flask>=3.0.0
+Flask-SQLAlchemy>=3.1.0
+Flask-Login>=0.6.3
+Flask-Migrate>=4.0.5
+Flask-WTF>=1.2.1
+Werkzeug>=3.0.0
+python-dotenv>=1.0.0
+
+# Export Center (Phase 4)
+openpyxl>=3.0.0
+reportlab>=3.6.0
+
+# Arabic PDF text shaping + bidi reordering (reportlab has neither built in).
+# Also requires a real Arabic TTF font file - see app/export/fonts/README.md
+arabic-reshaper>=3.0.0
+python-bidi>=0.4.2
+
+# AI Center (Phase 5/6) - Gemini is the active provider (free tier available).
+# Get a free key at https://aistudio.google.com/apikey - configurable from
+# the admin UI (AI Settings) or via GEMINI_API_KEY in .env.
+google-genai>=0.3.0
+cryptography>=42.0.0
+
+# Kept only if you want to switch app/ai/analyzer.py back to OpenAI -
+# not required for the default Gemini setup.
+# openai>=1.30.0

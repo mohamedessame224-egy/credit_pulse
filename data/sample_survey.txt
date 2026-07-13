@@ -1,0 +1,169 @@
+# ===================================================
+# Credit Pulse - Survey Definition File
+# إدارة العقود والضمانات - استبيان أصحاب المصلحة الداخليين
+# ===================================================
+
+SECTION: First: Service Speed
+SECTION_AR: أولاً: سرعة تقديم الخدمة
+
+QUESTION: How satisfied are you with the response speed to requests and inquiries?
+QUESTION_AR: ما مدى رضاك عن سرعة الاستجابة للطلبات والاستفسارات؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the time taken to complete requests?
+QUESTION_AR: ما مدى رضاك عن الوقت المستغرق لإنجاز الطلبات؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the department's adherence to agreed timelines?
+QUESTION_AR: ما مدى التزام الإدارة بالمدد الزمنية المتفق عليها؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the speed of following up on pending requests until completion?
+QUESTION_AR: ما مدى سرعة متابعة الطلبات القائمة حتى الانتهاء منها؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the speed of handling urgent cases?
+QUESTION_AR: ما مدى رضاك عن سرعة التعامل مع الحالات العاجلة؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+SECTION: Second: Quality of Service Provided
+SECTION_AR: ثانياً: جودة الخدمة المقدمة
+
+QUESTION: How satisfied are you with the quality of services provided by the department?
+QUESTION_AR: ما مدى رضاك عن جودة الخدمات المقدمة من الإدارة؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the accuracy of outputs and issued documents?
+QUESTION_AR: ما مدى رضاك عن دقة المخرجات والوثائق الصادرة؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the review level and error reduction?
+QUESTION_AR: ما مدى رضاك عن مستوى المراجعة وتقليل الأخطاء؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the clarity of procedures and requirements?
+QUESTION_AR: ما مدى وضوح الإجراءات والمتطلبات المطلوبة؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the efficiency of solutions provided for problems or inquiries?
+QUESTION_AR: ما مدى رضاك عن كفاءة الحلول المقدمة للمشكلات أو الاستفسارات؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+SECTION: Third: Ease of Communication and Cooperation
+SECTION_AR: ثالثاً: سهولة التواصل والتعاون
+
+QUESTION: How satisfied are you with the ease of communication with department officials?
+QUESTION_AR: ما مدى سهولة التواصل مع مسؤولي الإدارة؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the clarity of communication channels used?
+QUESTION_AR: ما مدى وضوح قنوات التواصل المستخدمة؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with cooperation and responsiveness during joint work execution?
+QUESTION_AR: ما مدى رضاك عن التعاون والاستجابة أثناء تنفيذ الأعمال المشتركة؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the level of professionalism in dealing?
+QUESTION_AR: ما مدى رضاك عن مستوى الاحترافية في التعامل؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the periodic follow-up on request status?
+QUESTION_AR: ما مدى رضاك عن المتابعة الدورية لحالة الطلبات؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+SECTION: Fourth: Operational Efficiency and Added Value
+SECTION_AR: رابعاً: الكفاءة التشغيلية والقيمة المضافة
+
+QUESTION: How satisfied are you with the department's contribution to facilitating your sector's work?
+QUESTION_AR: ما مدى مساهمة الإدارة في تسهيل إنجاز الأعمال الخاصة بقطاعكم؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the department's flexibility in dealing with different requirements?
+QUESTION_AR: ما مدى رضاك عن مرونة الإدارة في التعامل مع المتطلبات المختلفة؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with your trust in the information or outputs issued by the department?
+QUESTION_AR: ما مدى ثقتك في المعلومات أو المخرجات الصادرة عن الإدارة؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: How satisfied are you with the coordination level between the Contracts and Guarantees Department and other departments?
+QUESTION_AR: ما مدى رضاك عن مستوى التنسيق بين إدارة العقود والضمانات وباقي الإدارات؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+QUESTION: Overall, how satisfied are you with your experience with the Contracts and Guarantees Department?
+QUESTION_AR: بشكل عام، ما مدى رضاك عن تجربتك مع إدارة العقود والضمانات؟
+TYPE: single_choice
+OPTIONS: Very Satisfied | Satisfied | Not Satisfied | Not Satisfied at All
+OPTIONS_AR: راضٍ جدًا | راضٍ | غير راضٍ | غير راضٍ إطلاقًا
+REQUIRED: yes
+
+SECTION: Fifth: Open Questions
+SECTION_AR: خامساً: أسئلة مفتوحة
+
+QUESTION: From your perspective, what are the main challenges or issues that the Contracts and Guarantees Department needs to work on improving?
+QUESTION_AR: من وجهة نظرك، ما أهم التحديات أو المشكلات التي تحتاج إدارة العقود والضمانات إلى العمل على تحسينها؟
+TYPE: text
+REQUIRED: no
+
+QUESTION: What suggestions or ideas do you think will contribute to improving service quality, completion speed, and inter-departmental cooperation?
+QUESTION_AR: ما المقترحات أو الأفكار التي ترى أنها ستسهم في تحسين جودة الخدمة وسرعة الإنجاز والتعاون بين الإدارات؟
+TYPE: text
+REQUIRED: no

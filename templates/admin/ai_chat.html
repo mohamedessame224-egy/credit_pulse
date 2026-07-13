@@ -1,0 +1,63 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'اسأل Credit Pulse AI' if lang == 'ar' else 'Ask Credit Pulse AI' }}{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4 animate-in">
+    <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 0;">
+        <i class="fas fa-comments me-2" style="color: var(--nbe-gold-dark);"></i>
+        {{ 'اسأل Credit Pulse AI' if lang == 'ar' else 'Ask Credit Pulse AI' }}
+    </h4>
+</div>
+
+{% if not ai_configured %}
+<div class="alert alert-warning mb-4" style="font-size:13px; border-radius:8px;">
+    {{ 'مفتاح Gemini API غير مُعد.' if lang == 'ar' else 'Gemini API key is not configured.' }}
+</div>
+{% endif %}
+
+<div class="cp-card mb-3">
+    <div class="cp-card-body">
+        <label class="cp-label">{{ 'السياق (اختياري)' if lang == 'ar' else 'Context (optional)' }}</label>
+        <select class="cp-input" onchange="window.location.href = this.value">
+            <option value="{{ url_for('ai.chat') }}" {{ 'selected' if not survey else '' }}>{{ 'بدون استبيان محدد' if lang == 'ar' else 'No specific survey' }}</option>
+            {% for s in surveys %}
+            <option value="{{ url_for('ai.chat', survey_id=s.id) }}" {{ 'selected' if survey and survey.id == s.id else '' }}>{{ s.title_ar if lang == 'ar' else s.title_en }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<div class="cp-card mb-3">
+    <div class="cp-card-body" style="max-height:500px; overflow-y:auto;">
+        {% if history %}
+        {% for msg in history %}
+        <div class="mb-3 d-flex {{ 'justify-content-end' if msg.role == 'user' else 'justify-content-start' }}">
+            <div style="max-width:75%; padding:10px 14px; border-radius:12px; font-size:13px; white-space:pre-wrap;
+                        background: {{ 'var(--nbe-navy)' if msg.role == 'user' else 'var(--bg-light)' }};
+                        color: {{ 'white' if msg.role == 'user' else 'var(--text-primary)' }};">
+                {% if msg.error_message %}
+                <span style="color:#fca5a5;">{{ msg.error_message }}</span>
+                {% else %}
+                {{ msg.message }}
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-center py-4" style="color:var(--text-muted);">
+            {{ 'ابدأ محادثة - اسأل عن نتائج الاستبيان المحدد أعلاه' if lang == 'ar' else 'Start a conversation - ask about the survey selected above' }}
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('ai.chat', survey_id=survey.id) if survey else url_for('ai.chat') }}" class="d-flex gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="question" class="cp-input" required
+           placeholder="{{ 'اكتب سؤالك هنا...' if lang == 'ar' else 'Type your question...' }}"
+           {{ 'disabled' if not ai_configured else '' }}>
+    <button type="submit" class="btn-primary-cp" {{ 'disabled' if not ai_configured else '' }}>
+        <i class="fas fa-paper-plane"></i>
+    </button>
+</form>
+{% endblock %}

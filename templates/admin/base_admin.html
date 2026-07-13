@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="admin-layout">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <div class="px-4 mb-3">
+            <div style="font-size: 13px; color: rgba(255,255,255,0.5);">
+                {{ 'مرحباً،' if lang == 'ar' else 'Welcome,' }}
+                <br>
+                <strong style="color: rgba(255,255,255,0.9);">
+                    {{ current_user.name_ar if lang == 'ar' else current_user.name_en }}
+                </strong>
+                <span style="display:block; font-size:11px; color: rgba(255,255,255,0.4); margin-top:2px;">
+                    {{ current_user.role }}
+                </span>
+            </div>
+        </div>
+
+        <div class="admin-sidebar-section">{{ 'لوحة التحكم' if lang == 'ar' else 'DASHBOARD' }}</div>
+        <a href="{{ url_for('admin.dashboard') }}" class="admin-sidebar-item {{ 'active' if request.endpoint == 'admin.dashboard' else '' }}">
+            <i class="fas fa-tachometer-alt"></i>
+            {{ 'الرئيسية' if lang == 'ar' else 'Overview' }}
+        </a>
+
+        <div class="admin-sidebar-section">{{ 'الإدارة' if lang == 'ar' else 'MANAGEMENT' }}</div>
+        <a href="{{ url_for('surveys.list_surveys') }}" class="admin-sidebar-item {{ 'active' if request.endpoint and request.endpoint.startswith('surveys.') else '' }}">
+            <i class="fas fa-poll"></i>
+            {{ 'إدارة الاستبيانات' if lang == 'ar' else 'Survey Manager' }}
+        </a>
+        <a href="{{ url_for('analytics.index') }}" class="admin-sidebar-item {{ 'active' if request.endpoint and request.endpoint.startswith('analytics.') else '' }}">
+            <i class="fas fa-chart-line"></i>
+            {{ 'لوحة التحليلات' if lang == 'ar' else 'Analytics' }}
+        </a>
+        <a href="{{ url_for('departments.list_departments') }}" class="admin-sidebar-item {{ 'active' if request.endpoint and request.endpoint.startswith('departments.') else '' }}">
+            <i class="fas fa-building"></i>
+            {{ 'الإدارات' if lang == 'ar' else 'Departments' }}
+        </a>
+        <a href="{{ url_for('questions.list_questions') }}" class="admin-sidebar-item {{ 'active' if request.endpoint and request.endpoint.startswith('questions.') else '' }}">
+            <i class="fas fa-list-ul"></i>
+            {{ 'بنك الأسئلة' if lang == 'ar' else 'Question Bank' }}
+        </a>
+        {% if current_user.is_super_admin %}
+        <a href="{{ url_for('admin_users.list_admins') }}" class="admin-sidebar-item {{ 'active' if request.endpoint and request.endpoint.startswith('admin_users.') else '' }}">
+            <i class="fas fa-user-shield"></i>
+            {{ 'مستخدمو النظام' if lang == 'ar' else 'Admin Users' }}
+        </a>
+        {% endif %}
+
+        <a href="{{ url_for('export.index') }}" class="admin-sidebar-item {{ 'active' if request.endpoint and request.endpoint.startswith('export.') else '' }}">
+            <i class="fas fa-file-export"></i>
+            {{ 'مركز التصدير' if lang == 'ar' else 'Export Center' }}
+        </a>
+        <a href="{{ url_for('ai.index') }}" class="admin-sidebar-item {{ 'active' if request.endpoint and request.endpoint.startswith('ai.') else '' }}">
+            <i class="fas fa-robot"></i>
+            {{ 'مركز الذكاء الاصطناعي' if lang == 'ar' else 'AI Center' }}
+        </a>
+
+        <div class="admin-sidebar-section">{{ 'النظام' if lang == 'ar' else 'SYSTEM' }}</div>
+        <a href="{{ url_for('auth.change_password') }}" class="admin-sidebar-item {{ 'active' if request.endpoint == 'auth.change_password' else '' }}">
+            <i class="fas fa-key"></i>
+            {{ 'تغيير كلمة المرور' if lang == 'ar' else 'Change Password' }}
+        </a>
+        <a href="{{ url_for('employee.index') }}" class="admin-sidebar-item">
+            <i class="fas fa-external-link-alt"></i>
+            {{ 'بوابة الموظف' if lang == 'ar' else 'Employee Portal' }}
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="admin-sidebar-item">
+            <i class="fas fa-sign-out-alt" style="color: #ef4444;"></i>
+            {{ tr['nav_logout'] }}
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="admin-main">
+        {% block admin_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

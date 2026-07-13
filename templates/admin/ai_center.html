@@ -1,0 +1,148 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'مركز الذكاء الاصطناعي' if lang == 'ar' else 'AI Center' }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 animate-in">
+    <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 0;">
+        <i class="fas fa-robot me-2" style="color: var(--nbe-gold-dark);"></i>
+        {{ 'مركز الذكاء الاصطناعي' if lang == 'ar' else 'AI Center' }}
+    </h4>
+    <div class="d-flex gap-2">
+        {% if current_user.is_super_admin %}
+        <a href="{{ url_for('ai.settings') }}" class="btn-outline-cp" style="padding:6px 14px; font-size:13px;">
+            <i class="fas fa-cog"></i> {{ 'إعدادات الذكاء الاصطناعي' if lang == 'ar' else 'AI Settings' }}
+        </a>
+        {% endif %}
+        <a href="{{ url_for('ai.chat', survey_id=survey.id) if survey else url_for('ai.chat') }}" class="btn-outline-cp" style="padding:6px 14px; font-size:13px;">
+            <i class="fas fa-comments"></i> {{ 'اسأل Credit Pulse AI' if lang == 'ar' else 'Ask Credit Pulse AI' }}
+        </a>
+        <a href="{{ url_for('ai.history') }}" class="btn-outline-cp" style="padding:6px 14px; font-size:13px;">
+            <i class="fas fa-history"></i> {{ 'سجل العمليات' if lang == 'ar' else 'AI History' }}
+        </a>
+    </div>
+</div>
+
+{% if not ai_configured %}
+<div class="alert alert-warning mb-4" style="font-size:13px; border-radius:8px;">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    {{ 'مفتاح Gemini API غير مُعد. ' if lang == 'ar' else 'Gemini API key is not configured. ' }}
+    {% if current_user.is_super_admin %}
+    <a href="{{ url_for('ai.settings') }}" style="color:inherit; text-decoration:underline; font-weight:600;">
+        {{ 'اضبطه من هنا' if lang == 'ar' else 'Configure it here' }}
+    </a>
+    {% else %}
+    {{ 'اطلب من Super Admin يضبطه من إعدادات الذكاء الاصطناعي.' if lang == 'ar' else 'Ask a Super Admin to configure it in AI Settings.' }}
+    {% endif %}
+</div>
+{% endif %}
+
+{% if not survey %}
+<div class="cp-card mb-4">
+    <div class="cp-card-header"><h5>{{ 'اختر استبيانًا لتحليله' if lang == 'ar' else 'Choose a survey to analyze' }}</h5></div>
+    <div class="cp-card-body p-0">
+        <table class="table mb-0">
+            <thead><tr>
+                <th>{{ 'العنوان' if lang == 'ar' else 'Title' }}</th>
+                <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                <th>{{ 'الردود' if lang == 'ar' else 'Responses' }}</th>
+                <th></th>
+            </tr></thead>
+            <tbody>
+                {% for s in surveys %}
+                <tr>
+                    <td>{{ s.title_ar if lang == 'ar' else s.title_en }}</td>
+                    <td><span class="badge" style="background:rgba(27,58,107,.08); color:var(--nbe-navy);">{{ s.status }}</span></td>
+                    <td>{{ s.responses|length }}</td>
+                    <td><a href="{{ url_for('ai.survey_ai', survey_id=s.id) }}" class="btn-outline-cp" style="padding:4px 12px; font-size:12px;">{{ 'تحليل' if lang == 'ar' else 'Analyze' }}</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-center p-4" style="color:var(--text-muted);">{{ 'لا توجد استبيانات بعد' if lang == 'ar' else 'No surveys yet' }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+
+<div class="cp-card mb-4">
+    <div class="cp-card-body">
+        <div style="font-weight:700; color:var(--nbe-navy); font-size:16px; margin-bottom:14px;">
+            {{ survey.title_ar if lang == 'ar' else survey.title_en }}
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% set type_labels = {
+                'EXECUTIVE_SUMMARY': ('الملخص التنفيذي', 'Executive Summary', 'fa-file-alt'),
+                'SENTIMENT_ANALYSIS': ('تحليل المشاعر', 'Sentiment Analysis', 'fa-smile'),
+                'COMMENT_ANALYSIS': ('تحليل التعليقات', 'Comment Analysis', 'fa-comment-dots'),
+                'TOPIC_DETECTION': ('اكتشاف المواضيع', 'Topic Detection', 'fa-tags'),
+                'RECOMMENDATIONS': ('التوصيات', 'Recommendations', 'fa-lightbulb'),
+            } %}
+            {% for atype, (label_ar, label_en, icon) in type_labels.items() %}
+            <form method="POST" action="{{ url_for('ai.analyze', survey_id=survey.id, analysis_type=atype) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-outline-cp" {{ 'disabled' if not ai_configured else '' }}>
+                    <i class="fas {{ icon }}"></i> {{ label_ar if lang == 'ar' else label_en }}
+                </button>
+            </form>
+            {% endfor %}
+        </div>
+
+        <div class="mt-3 pt-3" style="border-top:1px solid var(--border-color);">
+            <form method="POST" action="{{ url_for('ai.analyze', survey_id=survey.id, analysis_type='SURVEY_COMPARISON') }}" class="d-flex gap-2 align-items-end flex-wrap">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div>
+                    <label class="cp-label">{{ 'قارن مع استبيان' if lang == 'ar' else 'Compare with survey' }}</label>
+                    <select name="compare_survey_id" class="cp-input">
+                        {% for s in surveys if s.id != survey.id %}
+                        <option value="{{ s.id }}">{{ s.title_ar if lang == 'ar' else s.title_en }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn-gold-cp" {{ 'disabled' if not ai_configured else '' }}>
+                    <i class="fas fa-exchange-alt"></i> {{ 'مقارنة بالذكاء الاصطناعي' if lang == 'ar' else 'AI Comparison' }}
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="cp-card">
+    <div class="cp-card-header"><h5><i class="fas fa-history me-2"></i>{{ 'آخر التحليلات' if lang == 'ar' else 'Recent Analyses' }}</h5></div>
+    <div class="cp-card-body p-0">
+        {% if recent %}
+        {% for a in recent %}
+        <div class="p-3" style="border-bottom:1px solid var(--border-color);">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <span class="badge" style="background:rgba(27,58,107,.08); color:var(--nbe-navy);">{{ a.analysis_type }}</span>
+                    {% if a.status == 'DONE' %}
+                    <span class="badge" style="background:rgba(34,197,94,.12); color:#16803c;">{{ 'تم' if lang == 'ar' else 'Done' }}</span>
+                    {% elif a.status == 'FAILED' %}
+                    <span class="badge" style="background:rgba(239,68,68,.12); color:#b91c1c;">{{ 'فشل' if lang == 'ar' else 'Failed' }}</span>
+                    {% else %}
+                    <span class="badge" style="background:rgba(200,169,81,.15); color:#92730f;">{{ a.status }}</span>
+                    {% endif %}
+                    <span style="font-size:11px; color:var(--text-muted);">
+                        {{ a.requested_by_username or '-' }} · {{ a.created_at.strftime('%Y-%m-%d %H:%M') if a.created_at else '-' }}
+                        {% if a.model_used %} · {{ a.model_used }}{% endif %}
+                        {% if a.tokens_used %} · {{ a.tokens_used }} tokens{% endif %}
+                        {% if a.duration_ms %} · {{ (a.duration_ms / 1000)|round(1) }}s{% endif %}
+                    </span>
+                </div>
+            </div>
+            {% if a.status == 'DONE' and a.results %}
+            <div class="mt-2" style="font-size:13px; white-space:pre-wrap; background:var(--bg-light); border-radius:8px; padding:10px;">
+                {{ a.results[-1].result_json.text if a.results[-1].result_json else '' }}
+            </div>
+            {% elif a.status == 'FAILED' %}
+            <div class="mt-2" style="font-size:12px; color:#b91c1c;">{{ a.error_message }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-center p-4" style="color:var(--text-muted);">{{ 'لا توجد تحليلات بعد' if lang == 'ar' else 'No analyses yet' }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

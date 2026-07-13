@@ -1,0 +1,133 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'إدارة الاستبيانات' if lang == 'ar' else 'Survey Manager' }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 animate-in">
+    <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 0;">
+        <i class="fas fa-poll me-2" style="color: var(--nbe-gold-dark);"></i>
+        {{ 'إدارة الاستبيانات' if lang == 'ar' else 'Survey Manager' }}
+    </h4>
+    <button type="button" class="btn-primary-cp" data-bs-toggle="modal" data-bs-target="#createSurveyModal">
+        <i class="fas fa-plus"></i> {{ 'إنشاء استبيان' if lang == 'ar' else 'Create Survey' }}
+    </button>
+</div>
+
+<div class="cp-card">
+    <div class="cp-card-body p-0">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>{{ 'العنوان' if lang == 'ar' else 'Title' }}</th>
+                    <th>{{ 'الإصدار' if lang == 'ar' else 'Version' }}</th>
+                    <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                    <th>{{ 'عدد الردود' if lang == 'ar' else 'Responses' }}</th>
+                    <th>{{ 'تاريخ الإنشاء' if lang == 'ar' else 'Created' }}</th>
+                    <th style="width:120px;">{{ '' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in surveys %}
+                <tr>
+                    <td>
+                        <div style="font-weight:600;">{{ s.title_ar if lang == 'ar' else s.title_en }}</div>
+                        {% if s.parent_survey_id %}
+                        <div style="font-size:11px; color:var(--text-muted);">
+                            {{ 'نسخة من استبيان #' if lang == 'ar' else 'versioned from survey #' }}{{ s.parent_survey_id }}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>v{{ s.version }}</td>
+                    <td>
+                        {% set badge_colors = {'DRAFT': ('rgba(107,114,128,.12)', '#374151'),
+                                                'PUBLISHED': ('rgba(34,197,94,.12)', '#16803c'),
+                                                'CLOSED': ('rgba(200,169,81,.15)', '#92730f'),
+                                                'ARCHIVED': ('rgba(239,68,68,.10)', '#b91c1c')} %}
+                        {% set bg, fg = badge_colors[s.status] %}
+                        <span class="badge" style="background:{{ bg }}; color:{{ fg }};">{{ s.status }}</span>
+                    </td>
+                    <td>{{ s.responses|length }}</td>
+                    <td style="font-size:12px; color:var(--text-secondary);">{{ s.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <a href="{{ url_for('surveys.builder', survey_id=s.id) }}" class="btn-outline-cp" style="padding:4px 10px; font-size:12px;">
+                            <i class="fas fa-cog"></i> {{ 'فتح' if lang == 'ar' else 'Open' }}
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center p-4" style="color:var(--text-muted);">
+                    {{ 'لا توجد استبيانات بعد' if lang == 'ar' else 'No surveys yet' }}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="createSurveyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('surveys.create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ 'إنشاء استبيان جديد' if lang == 'ar' else 'Create New Survey' }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="cp-form-group">
+                                <label class="cp-label">{{ 'العنوان بالعربي' if lang == 'ar' else 'Arabic title' }}</label>
+                                <input type="text" name="title_ar" class="cp-input" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="cp-form-group">
+                                <label class="cp-label">{{ 'English title' }}</label>
+                                <input type="text" name="title_en" class="cp-input" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="cp-form-group">
+                                <label class="cp-label">{{ 'الوصف بالعربي' if lang == 'ar' else 'Arabic description' }}</label>
+                                <textarea name="description_ar" class="cp-input" rows="2"></textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="cp-form-group">
+                                <label class="cp-label">{{ 'English description' }}</label>
+                                <textarea name="description_en" class="cp-input" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cp-form-group">
+                        <label class="cp-label">{{ 'الوقت التقريبي (دقائق)' if lang == 'ar' else 'Estimated minutes' }}</label>
+                        <input type="number" name="estimated_minutes" class="cp-input" value="10" min="1" style="max-width:120px;">
+                    </div>
+                    <div class="form-check mb-3">
+                        <input type="checkbox" name="is_anonymous_allowed" class="form-check-input" id="anonAllowed" checked>
+                        <label class="form-check-label" for="anonAllowed">
+                            {{ 'السماح بالمشاركة بدون اسم (Anonymous)' if lang == 'ar' else 'Allow anonymous participation' }}
+                        </label>
+                    </div>
+                    <div class="cp-form-group">
+                        <label class="cp-label">{{ 'الإدارات المستهدفة (اتركها فارغة لتشمل الكل)' if lang == 'ar' else 'Target departments (leave empty for everyone)' }}</label>
+                        <div style="display:flex; flex-wrap:wrap; gap:10px; max-height:160px; overflow-y:auto; padding:10px; border:1px solid var(--border-color); border-radius:8px;">
+                            {% for d in departments %}
+                            <div class="form-check">
+                                <input type="checkbox" name="department_ids" value="{{ d.id }}" class="form-check-input" id="dept{{ d.id }}">
+                                <label class="form-check-label" for="dept{{ d.id }}" style="font-size:13px;">{{ d.name_ar if lang == 'ar' else d.name_en }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-primary-cp">{{ 'إنشاء ومتابعة' if lang == 'ar' else 'Create & continue' }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

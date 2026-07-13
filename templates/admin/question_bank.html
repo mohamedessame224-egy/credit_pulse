@@ -1,0 +1,118 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'بنك الأسئلة' if lang == 'ar' else 'Question Bank' }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 animate-in">
+    <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 0;">
+        <i class="fas fa-list-ul me-2" style="color: var(--nbe-gold-dark);"></i>
+        {{ 'بنك الأسئلة' if lang == 'ar' else 'Question Bank' }}
+    </h4>
+    <button type="button" class="btn-primary-cp" data-bs-toggle="modal" data-bs-target="#addQModal">
+        <i class="fas fa-plus"></i> {{ 'إضافة سؤال' if lang == 'ar' else 'Add Question' }}
+    </button>
+</div>
+
+<div class="cp-card">
+    <div class="cp-card-body p-0">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>{{ 'السؤال (عربي)' if lang == 'ar' else 'Question (Arabic)' }}</th>
+                    <th>{{ 'Question (English)' }}</th>
+                    <th>{{ 'النوع' if lang == 'ar' else 'Type' }}</th>
+                    <th>{{ 'التصنيف' if lang == 'ar' else 'Category' }}</th>
+                    <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                    <th style="width:160px;">{{ 'إجراءات' if lang == 'ar' else 'Actions' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for q in questions %}
+                {% set tr_ar = q.translation('ar') %}
+                {% set tr_en = q.translation('en') %}
+                <tr>
+                    <td>{{ tr_ar.question_text if tr_ar else '-' }}</td>
+                    <td>{{ tr_en.question_text if tr_en else '-' }}</td>
+                    <td><span class="badge" style="background:rgba(27,58,107,.08); color:var(--nbe-navy);">{{ q.question_type }}</span></td>
+                    <td style="font-size:12px; color:var(--text-secondary);">{{ q.category or '-' }}</td>
+                    <td>
+                        {% if q.is_active %}
+                        <span class="badge" style="background:rgba(34,197,94,.12); color:#16803c;">{{ 'نشط' if lang == 'ar' else 'Active' }}</span>
+                        {% else %}
+                        <span class="badge" style="background:rgba(239,68,68,.12); color:#b91c1c;">{{ 'معطل' if lang == 'ar' else 'Inactive' }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button type="button" class="btn-outline-cp" style="padding:4px 10px; font-size:12px;"
+                                data-bs-toggle="modal" data-bs-target="#editQModal{{ q.id }}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <form method="POST" action="{{ url_for('questions.toggle', question_id=q.id) }}" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-outline-cp" style="padding:4px 10px; font-size:12px;">
+                                {% if q.is_active %}
+                                <i class="fas fa-toggle-off" style="color:#b91c1c;"></i>
+                                {% else %}
+                                <i class="fas fa-toggle-on" style="color:#16803c;"></i>
+                                {% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center p-4" style="color:var(--text-muted);">
+                    {{ 'لا توجد أسئلة بعد' if lang == 'ar' else 'No questions yet' }}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!--
+    Edit modals live HERE, outside the table - see the comment in
+    departments.html for why a <div class="modal"> directly inside
+    <tbody> caused the "popup appears and disappears" bug.
+-->
+{% for q in questions %}
+<div class="modal fade" id="editQModal{{ q.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('questions.edit', question_id=q.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ 'تعديل السؤال' if lang == 'ar' else 'Edit Question' }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {% include 'admin/_question_form_fields.html' with context %}
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-primary-cp">{{ 'حفظ' if lang == 'ar' else 'Save' }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="addQModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('questions.create') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ 'إضافة سؤال' if lang == 'ar' else 'Add Question' }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {% set q = None %}
+                    {% include 'admin/_question_form_fields.html' with context %}
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-primary-cp">{{ 'إضافة' if lang == 'ar' else 'Add' }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

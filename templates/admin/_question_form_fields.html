@@ -1,0 +1,55 @@
+{% set tr_ar = q.translation('ar') if q else None %}
+{% set tr_en = q.translation('en') if q else None %}
+
+<div class="cp-form-group">
+    <label class="cp-label">{{ 'نوع السؤال' if lang == 'ar' else 'Question type' }}</label>
+    <select name="question_type" class="cp-input question-type-select" required>
+        {% for qt in question_types %}
+        <option value="{{ qt }}" {{ 'selected' if q and q.question_type == qt else '' }}>{{ qt }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<div class="cp-form-group">
+    <label class="cp-label">{{ 'التصنيف (اختياري)' if lang == 'ar' else 'Category (optional)' }}</label>
+    <input type="text" name="category" class="cp-input" value="{{ q.category if q else '' }}"
+           placeholder="{{ 'مثال: بيئة العمل، الإدارة...' if lang == 'ar' else 'e.g. Work Environment, Management...' }}">
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="cp-form-group">
+            <label class="cp-label">{{ 'نص السؤال (عربي)' if lang == 'ar' else 'Question text (Arabic)' }}</label>
+            <textarea name="text_ar" class="cp-input" dir="rtl" rows="2" required>{{ tr_ar.question_text if tr_ar else '' }}</textarea>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="cp-form-group">
+            <label class="cp-label">{{ 'Question text (English)' }}</label>
+            <textarea name="text_en" class="cp-input" dir="ltr" rows="2" required>{{ tr_en.question_text if tr_en else '' }}</textarea>
+        </div>
+    </div>
+</div>
+
+<div class="row options-row">
+    <div class="col-md-6">
+        <div class="cp-form-group">
+            <label class="cp-label">{{ 'الخيارات بالعربي (سطر لكل خيار)' if lang == 'ar' else 'Options in Arabic (one per line)' }}</label>
+            <textarea name="options_ar" class="cp-input" dir="rtl" rows="4">{{ (tr_ar.options_json or [])|join('\n') if tr_ar else '' }}</textarea>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="cp-form-group">
+            <label class="cp-label">{{ 'Options in English (one per line)' }}</label>
+            <textarea name="options_en" class="cp-input" dir="ltr" rows="4">{{ (tr_en.options_json or [])|join('\n') if tr_en else '' }}</textarea>
+        </div>
+    </div>
+</div>
+
+<div class="form-check">
+    <input type="checkbox" name="is_required" class="form-check-input" id="req{{ q.id if q else 'new' }}"
+           {{ 'checked' if (q is none) or q.is_required else '' }}>
+    <label class="form-check-label" for="req{{ q.id if q else 'new' }}">
+        {{ 'سؤال إجباري' if lang == 'ar' else 'Required question' }}
+    </label>
+</div>

@@ -1,0 +1,140 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'الإدارات' if lang == 'ar' else 'Departments' }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 animate-in">
+    <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 0;">
+        <i class="fas fa-building me-2" style="color: var(--nbe-gold-dark);"></i>
+        {{ 'إدارة الإدارات' if lang == 'ar' else 'Department Management' }}
+    </h4>
+    <button type="button" class="btn-primary-cp" data-bs-toggle="modal" data-bs-target="#addDeptModal">
+        <i class="fas fa-plus"></i> {{ 'إضافة إدارة' if lang == 'ar' else 'Add Department' }}
+    </button>
+</div>
+
+<div class="cp-card">
+    <div class="cp-card-body p-0">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>{{ 'الاسم بالعربي' if lang == 'ar' else 'Arabic name' }}</th>
+                    <th>{{ 'الاسم بالإنجليزي' if lang == 'ar' else 'English name' }}</th>
+                    <th>{{ 'عدد الموظفين' if lang == 'ar' else 'Employees' }}</th>
+                    <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                    <th style="width:160px;">{{ 'إجراءات' if lang == 'ar' else 'Actions' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dept in departments %}
+                <tr>
+                    <td>{{ dept.name_ar }}</td>
+                    <td>{{ dept.name_en }}</td>
+                    <td style="color:var(--text-secondary);">{{ dept.employee_count if dept.employee_count is not none else '—' }}</td>
+                    <td>
+                        {% if dept.is_active %}
+                        <span class="badge" style="background:rgba(34,197,94,.12); color:#16803c;">{{ 'نشطة' if lang == 'ar' else 'Active' }}</span>
+                        {% else %}
+                        <span class="badge" style="background:rgba(239,68,68,.12); color:#b91c1c;">{{ 'معطلة' if lang == 'ar' else 'Inactive' }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button type="button" class="btn-outline-cp" style="padding:4px 10px; font-size:12px;"
+                                data-bs-toggle="modal" data-bs-target="#editDeptModal{{ dept.id }}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <form method="POST" action="{{ url_for('departments.toggle', dept_id=dept.id) }}" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-outline-cp" style="padding:4px 10px; font-size:12px;">
+                                {% if dept.is_active %}
+                                <i class="fas fa-toggle-off" style="color:#b91c1c;"></i>
+                                {% else %}
+                                <i class="fas fa-toggle-on" style="color:#16803c;"></i>
+                                {% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center p-4" style="color:var(--text-muted);">
+                    {{ 'لا توجد إدارات بعد' if lang == 'ar' else 'No departments yet' }}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!--
+    Edit modals live HERE - siblings of the table, NOT inside <tbody>.
+    A <div> is not valid directly inside <tbody> (only <tr> is); putting
+    modals there let the browser's HTML error-recovery silently move
+    them elsewhere in the DOM, which is what caused the "popup flickers
+    and disappears" bug. Keeping them in their own loop after the table
+    keeps the HTML valid and the modals stable.
+-->
+{% for dept in departments %}
+<div class="modal fade" id="editDeptModal{{ dept.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('departments.edit', dept_id=dept.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ 'تعديل الإدارة' if lang == 'ar' else 'Edit Department' }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="cp-form-group">
+                        <label class="cp-label">{{ 'الاسم بالعربي' if lang == 'ar' else 'Arabic name' }}</label>
+                        <input type="text" name="name_ar" class="cp-input" value="{{ dept.name_ar }}" required>
+                    </div>
+                    <div class="cp-form-group">
+                        <label class="cp-label">{{ 'الاسم بالإنجليزي' if lang == 'ar' else 'English name' }}</label>
+                        <input type="text" name="name_en" class="cp-input" value="{{ dept.name_en }}" required>
+                    </div>
+                    <div class="cp-form-group">
+                        <label class="cp-label">{{ 'عدد الموظفين (لحساب نسبة المشاركة)' if lang == 'ar' else 'Employee count (for participation rate)' }}</label>
+                        <input type="number" name="employee_count" class="cp-input" min="0" style="max-width:160px;"
+                               value="{{ dept.employee_count if dept.employee_count is not none else '' }}">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-primary-cp">{{ 'حفظ' if lang == 'ar' else 'Save' }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Add modal -->
+<div class="modal fade" id="addDeptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('departments.create') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ 'إضافة إدارة' if lang == 'ar' else 'Add Department' }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="cp-form-group">
+                        <label class="cp-label">{{ 'الاسم بالعربي' if lang == 'ar' else 'Arabic name' }}</label>
+                        <input type="text" name="name_ar" class="cp-input" required>
+                    </div>
+                    <div class="cp-form-group">
+                        <label class="cp-label">{{ 'الاسم بالإنجليزي' if lang == 'ar' else 'English name' }}</label>
+                        <input type="text" name="name_en" class="cp-input" required>
+                    </div>
+                    <div class="cp-form-group">
+                        <label class="cp-label">{{ 'عدد الموظفين (لحساب نسبة المشاركة)' if lang == 'ar' else 'Employee count (for participation rate)' }}</label>
+                        <input type="number" name="employee_count" class="cp-input" min="0" style="max-width:160px;">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-primary-cp">{{ 'إضافة' if lang == 'ar' else 'Add' }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

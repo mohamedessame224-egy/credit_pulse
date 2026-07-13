@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'لوحة التحليلات' if lang == 'ar' else 'Analytics' }}{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4 animate-in">
+    <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 0;">
+        <i class="fas fa-chart-line me-2" style="color: var(--nbe-gold-dark);"></i>
+        {{ 'لوحة التحليلات' if lang == 'ar' else 'Analytics' }}
+    </h4>
+</div>
+
+{% if not surveys %}
+<div class="cp-card"><div class="cp-card-body text-center py-5" style="color:var(--text-muted);">
+    {{ 'لا توجد استبيانات بعد. أنشئ استبيانًا أولًا من إدارة الاستبيانات.' if lang == 'ar'
+       else 'No surveys yet. Create one from Survey Manager first.' }}
+</div></div>
+{% else %}
+<p style="color:var(--text-secondary); font-size:13px;">
+    {{ 'لا يوجد استبيان منشور حاليًا. اختر استبيانًا لعرض تحليلاته:' if lang == 'ar'
+       else 'No survey is currently published. Pick one to view its analytics:' }}
+</p>
+<div class="cp-card">
+    <div class="cp-card-body p-0">
+        <table class="table mb-0">
+            <thead><tr>
+                <th>{{ 'العنوان' if lang == 'ar' else 'Title' }}</th>
+                <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                <th>{{ 'عدد الردود' if lang == 'ar' else 'Responses' }}</th>
+                <th></th>
+            </tr></thead>
+            <tbody>
+                {% for s in surveys %}
+                <tr>
+                    <td>{{ s.title_ar if lang == 'ar' else s.title_en }}</td>
+                    <td><span class="badge" style="background:rgba(27,58,107,.08); color:var(--nbe-navy);">{{ s.status }}</span></td>
+                    <td>{{ s.responses|length }}</td>
+                    <td><a href="{{ url_for('analytics.survey_dashboard', survey_id=s.id) }}" class="btn-outline-cp" style="padding:4px 12px; font-size:12px;">{{ 'عرض' if lang == 'ar' else 'View' }}</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

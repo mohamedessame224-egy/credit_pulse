@@ -1,0 +1,117 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'مركز التصدير' if lang == 'ar' else 'Export Center' }}{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4 animate-in">
+    <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 0;">
+        <i class="fas fa-file-export me-2" style="color: var(--nbe-gold-dark);"></i>
+        {{ 'مركز التصدير' if lang == 'ar' else 'Export Center' }}
+    </h4>
+</div>
+
+{% if not survey %}
+<div class="cp-card mb-4">
+    <div class="cp-card-header"><h5>{{ 'اختر استبيانًا للتصدير' if lang == 'ar' else 'Choose a survey to export' }}</h5></div>
+    <div class="cp-card-body p-0">
+        <table class="table mb-0">
+            <thead><tr>
+                <th>{{ 'العنوان' if lang == 'ar' else 'Title' }}</th>
+                <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                <th>{{ 'الردود' if lang == 'ar' else 'Responses' }}</th>
+                <th></th>
+            </tr></thead>
+            <tbody>
+                {% for s in surveys %}
+                <tr>
+                    <td>{{ s.title_ar if lang == 'ar' else s.title_en }}</td>
+                    <td><span class="badge" style="background:rgba(27,58,107,.08); color:var(--nbe-navy);">{{ s.status }}</span></td>
+                    <td>{{ s.responses|length }}</td>
+                    <td><a href="{{ url_for('export.survey_export', survey_id=s.id) }}" class="btn-outline-cp" style="padding:4px 12px; font-size:12px;">{{ 'تصدير' if lang == 'ar' else 'Export' }}</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-center p-4" style="color:var(--text-muted);">{{ 'لا توجد استبيانات بعد' if lang == 'ar' else 'No surveys yet' }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="cp-card mb-4">
+    <div class="cp-card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <div style="font-weight:700; color:var(--nbe-navy); font-size:16px;">{{ survey.title_ar if lang == 'ar' else survey.title_en }}</div>
+            <div style="font-size:12px; color:var(--text-muted);">{{ survey.responses|length }} {{ 'رد' if lang == 'ar' else 'responses' }} · v{{ survey.version }}</div>
+        </div>
+        <div class="d-flex gap-2">
+            <form method="POST" action="{{ url_for('export.export_excel', survey_id=survey.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-primary-cp"><i class="fas fa-file-excel"></i> {{ 'تصدير Excel' if lang == 'ar' else 'Export Excel' }}</button>
+            </form>
+            <form method="POST" action="{{ url_for('export.export_pdf', survey_id=survey.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-outline-cp"><i class="fas fa-file-pdf"></i> {{ 'تصدير PDF' if lang == 'ar' else 'Export PDF' }}</button>
+            </form>
+            <form method="POST" action="{{ url_for('export.export_csv', survey_id=survey.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-outline-cp"><i class="fas fa-file-csv"></i> {{ 'تصدير CSV' if lang == 'ar' else 'Export CSV' }}</button>
+            </form>
+            <form method="POST" action="{{ url_for('export.export_all', survey_id=survey.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-gold-cp"><i class="fas fa-file-archive"></i> {{ 'تصدير الكل (ZIP)' if lang == 'ar' else 'Export All (ZIP)' }}</button>
+            </form>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:8px;">
+            {{ 'ملحوظة: تقرير الـ PDF يُصدَّر بالإنجليزي دائمًا حاليًا (مشكلة معروفة في دعم الخط العربي) - Excel وCSV يتبعان لغة الواجهة الحالية.' if lang == 'ar'
+               else 'Note: the PDF report is always generated in English for now (known Arabic font limitation) - Excel and CSV follow the current interface language.' }}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="cp-card">
+    <div class="cp-card-header"><h5><i class="fas fa-history me-2"></i>{{ 'سجل التصديرات' if lang == 'ar' else 'Export History' }}</h5></div>
+    <div class="cp-card-body p-0">
+        <table class="table mb-0">
+            <thead><tr>
+                <th>{{ 'الاستبيان' if lang == 'ar' else 'Survey' }}</th>
+                <th>{{ 'النوع' if lang == 'ar' else 'Type' }}</th>
+                <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                <th>{{ 'التاريخ' if lang == 'ar' else 'Date' }}</th>
+                <th></th>
+            </tr></thead>
+            <tbody>
+                {% for job in recent_jobs %}
+                <tr>
+                    <td>{{ (job.survey.title_ar if lang == 'ar' else job.survey.title_en) if job.survey else '-' }}</td>
+                    <td><span class="badge" style="background:rgba(27,58,107,.08); color:var(--nbe-navy);">{{ job.export_type }}</span></td>
+                    <td>
+                        {% if job.status == 'DONE' %}
+                        <span class="badge" style="background:rgba(34,197,94,.12); color:#16803c;">{{ 'جاهز' if lang == 'ar' else 'Done' }}</span>
+                        {% elif job.status == 'FAILED' %}
+                        <span class="badge" style="background:rgba(239,68,68,.12); color:#b91c1c;">{{ 'فشل' if lang == 'ar' else 'Failed' }}</span>
+                        {% else %}
+                        <span class="badge" style="background:rgba(200,169,81,.15); color:#92730f;">{{ job.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size:12px; color:var(--text-secondary);">{{ job.created_at.strftime('%Y-%m-%d %H:%M') if job.created_at else '-' }}</td>
+                    <td>
+                        {% if job.status == 'DONE' %}
+                        <a href="{{ url_for('export.download', job_id=job.id) }}" class="btn-outline-cp" style="padding:3px 10px; font-size:12px;"><i class="fas fa-download"></i></a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% if job.status == 'FAILED' and job.error_message %}
+                <tr>
+                    <td colspan="5" style="background:rgba(239,68,68,.05); padding:8px 16px; font-size:12px; color:#b91c1c; font-family:monospace;">
+                        <i class="fas fa-exclamation-triangle me-1"></i> {{ job.error_message }}
+                    </td>
+                </tr>
+                {% endif %}
+                {% else %}
+                <tr><td colspan="5" class="text-center p-4" style="color:var(--text-muted);">{{ 'لا توجد عمليات تصدير بعد' if lang == 'ar' else 'No exports yet' }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

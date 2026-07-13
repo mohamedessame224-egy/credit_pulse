@@ -1,0 +1,70 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'اتجاه السؤال' if lang == 'ar' else 'Question Trend' }}{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4 animate-in">
+    <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 0;">
+        <i class="fas fa-chart-line me-2" style="color: var(--nbe-gold-dark);"></i>
+        {{ 'اتجاه السؤال عبر الزمن' if lang == 'ar' else 'Question Trend Over Time' }}
+    </h4>
+    <p style="color:var(--text-secondary); font-size:13px; margin:4px 0 0;">
+        {{ question.text_ar if lang == 'ar' else question.text_en }}
+    </p>
+</div>
+
+<div class="cp-card">
+    <div class="cp-card-body">
+        {% if points|length >= 2 %}
+        <canvas id="trendChart" height="90"></canvas>
+        {% elif points|length == 1 %}
+        <p class="text-center py-4" style="color:var(--text-muted);">
+            {{ 'هذا السؤال ظهر في استبيان واحد بس لحد دلوقتي - محتاج استبيانين على الأقل لعرض Trend' if lang == 'ar'
+               else 'This question has only appeared in one survey so far - need at least two for a trend line' }}
+        </p>
+        {% else %}
+        <p class="text-center py-4" style="color:var(--text-muted);">
+            {{ 'لا توجد بيانات كافية لهذا السؤال بعد' if lang == 'ar' else 'Not enough data for this question yet' }}
+        </p>
+        {% endif %}
+
+        {% if points %}
+        <table class="table mt-3 mb-0">
+            <thead><tr>
+                <th>{{ 'الاستبيان' if lang == 'ar' else 'Survey' }}</th>
+                <th>{{ 'التاريخ' if lang == 'ar' else 'Date' }}</th>
+                <th>{{ 'النتيجة' if lang == 'ar' else 'Score' }}</th>
+            </tr></thead>
+            <tbody>
+                {% for p in points %}
+                <tr>
+                    <td>{{ p.title_ar if lang == 'ar' else p.title_en }} (v{{ p.version }})</td>
+                    <td style="font-size:12px; color:var(--text-secondary);">{{ p.date.strftime('%Y-%m-%d') if p.date else '-' }}</td>
+                    <td>{{ p.score }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if points|length >= 2 %}
+<script>
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+        labels: {{ points|map(attribute=(lang=='ar' and 'title_ar' or 'title_en'))|list | tojson }},
+        datasets: [{
+            label: '{{ "النتيجة" if lang == "ar" else "Score" }}',
+            data: {{ points|map(attribute='score')|list | tojson }},
+            borderColor: '#c8a951', backgroundColor: 'rgba(200,169,81,0.15)',
+            fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: '#1b3a6b',
+        }]
+    },
+    options: { plugins: { legend: { display: false } } }
+});
+</script>
+{% endif %}
+{% endblock %}

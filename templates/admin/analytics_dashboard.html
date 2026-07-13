@@ -1,0 +1,221 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'التحليلات' if lang == 'ar' else 'Analytics' }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-start mb-4 animate-in flex-wrap gap-3">
+    <div>
+        <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase;">
+            {{ 'تحليلات الاستبيان الحالي' if lang == 'ar' else 'Current Survey Analytics' }}
+        </div>
+        <h4 style="font-weight: 800; color: var(--nbe-navy); margin: 2px 0 0;">
+            {{ survey.title_ar if lang == 'ar' else survey.title_en }}
+            <span class="badge" style="background:rgba(27,58,107,.08); color:var(--nbe-navy); font-size:12px;">{{ survey.status }}</span>
+        </h4>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <form method="GET" action="" onchange="this.submit()" id="surveyPickerForm">
+        </form>
+        <select class="cp-input" style="max-width:260px;" onchange="window.location.href=this.value">
+            {% for s in all_surveys %}
+            <option value="{{ url_for('analytics.survey_dashboard', survey_id=s.id) }}" {{ 'selected' if s.id == survey.id else '' }}>
+                {{ s.title_ar if lang == 'ar' else s.title_en }} (v{{ s.version }})
+            </option>
+            {% endfor %}
+        </select>
+        <a href="{{ url_for('analytics.compare_picker') }}" class="btn-outline-cp" style="padding:8px 16px; font-size:13px;">
+            <i class="fas fa-exchange-alt"></i> {{ 'مقارنة تاريخية' if lang == 'ar' else 'Historical Comparison' }}
+        </a>
+        <a href="{{ url_for('export.survey_export', survey_id=survey.id) }}" class="btn-primary-cp" style="padding:8px 16px; font-size:13px;">
+            <i class="fas fa-file-export"></i> {{ 'تصدير' if lang == 'ar' else 'Export' }}
+        </a>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4 animate-in">
+        <div class="stat-card navy">
+            <div class="stat-icon navy"><i class="fas fa-users"></i></div>
+            <div class="stat-value">{{ total_responses }}</div>
+            <div class="stat-label">{{ 'إجمالي الردود' if lang == 'ar' else 'Total Responses' }}</div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in delay-1">
+        <div class="stat-card gold">
+            <div class="stat-icon gold"><i class="fas fa-star"></i></div>
+            <div class="stat-value">{{ overall_score_5 if overall_score_5 is not none else '—' }}<span style="font-size:16px; color:var(--text-muted);"> / 5</span></div>
+            <div class="stat-label">
+                {{ 'التقييم العام' if lang == 'ar' else 'Overall Score' }}
+                {% if overall_score_pct is not none %}<span style="color:var(--nbe-gold-dark);">({{ overall_score_pct }}%)</span>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in delay-2">
+        <div class="stat-card green">
+            <div class="stat-icon green"><i class="fas fa-chart-pie"></i></div>
+            <div class="stat-value">{{ (overall_participation ~ '%') if overall_participation is not none else 'N/A' }}</div>
+            <div class="stat-label">{{ 'نسبة المشاركة' if lang == 'ar' else 'Participation Rate' }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Department Analysis -->
+<div class="cp-card mb-4 animate-in">
+    <div class="cp-card-header"><h5><i class="fas fa-building me-2"></i>{{ 'تحليل حسب الإدارة' if lang == 'ar' else 'Department Analysis' }}</h5></div>
+    <div class="cp-card-body">
+        {% if dept_stats %}
+        <div class="row">
+            <div class="col-lg-7">
+                <table class="table mb-0">
+                    <thead><tr>
+                        <th>{{ 'الإدارة' if lang == 'ar' else 'Department' }}</th>
+                        <th>{{ 'الردود' if lang == 'ar' else 'Responses' }}</th>
+                        <th>{{ 'التقييم' if lang == 'ar' else 'Score' }}</th>
+                        <th>{{ 'نسبة المشاركة' if lang == 'ar' else 'Participation' }}</th>
+                    </tr></thead>
+                    <tbody>
+                        {% for d in dept_stats %}
+                        <tr>
+                            <td>{{ d.department_name_ar if lang == 'ar' else d.department_name_en }}</td>
+                            <td>{{ d.response_count }}</td>
+                            <td>{{ d.avg_score_5 if d.avg_score_5 is not none else '—' }}</td>
+                            <td>{{ (d.participation_rate ~ '%') if d.participation_rate is not none else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-lg-5">
+                <canvas id="deptChart" height="220"></canvas>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-center py-3" style="color:var(--text-muted);">{{ 'لا توجد ردود بعد' if lang == 'ar' else 'No responses yet' }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Question Analysis -->
+<div class="cp-card mb-4 animate-in">
+    <div class="cp-card-header"><h5><i class="fas fa-list-ul me-2"></i>{{ 'تحليل الأسئلة' if lang == 'ar' else 'Question Analysis' }}</h5></div>
+    <div class="cp-card-body">
+        {% if question_stats %}
+        {% for q in question_stats %}
+        <div class="mb-4 pb-4" style="border-bottom: 1px solid var(--border-color);">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <strong>{{ q.text_ar if lang == 'ar' else q.text_en }}</strong>
+                    <div style="font-size:11px; color:var(--text-muted);">
+                        {{ q.question_type }}{% if q.category %} · {{ q.category }}{% endif %}
+                        · {{ q.response_count }} {{ 'إجابة' if lang == 'ar' else 'answers' }}
+                    </div>
+                </div>
+                <a href="{{ url_for('analytics.question_trend_view', question_id=q.question_id) }}" style="font-size:12px; color:var(--nbe-navy); text-decoration:none;">
+                    <i class="fas fa-chart-line"></i> {{ 'Trend' }}
+                </a>
+            </div>
+
+            {% if q.question_type == 'rating' %}
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <div style="font-size:22px; font-weight:800; color:var(--nbe-navy);">
+                    {{ q.avg_score_5 if q.avg_score_5 is not none else '—' }}<span style="font-size:14px; color:var(--text-muted);">/5</span>
+                </div>
+                <canvas id="qchart_{{ q.question_id }}" height="60" style="max-width:320px;"></canvas>
+            </div>
+
+            {% elif q.question_type in ('single_choice', 'yes_no', 'multiple_choice') %}
+            <canvas id="qchart_{{ q.question_id }}" height="70" style="max-width:420px;"></canvas>
+
+            {% elif q.question_type == 'numeric' %}
+            <div class="d-flex gap-4" style="font-size:13px;">
+                <div><span style="color:var(--text-muted);">{{ 'المتوسط' if lang == 'ar' else 'Avg' }}:</span> <strong>{{ q.avg if q.avg is not none else '—' }}</strong></div>
+                <div><span style="color:var(--text-muted);">{{ 'أقل' if lang == 'ar' else 'Min' }}:</span> <strong>{{ q.min if q.min is not none else '—' }}</strong></div>
+                <div><span style="color:var(--text-muted);">{{ 'أعلى' if lang == 'ar' else 'Max' }}:</span> <strong>{{ q.max if q.max is not none else '—' }}</strong></div>
+            </div>
+
+            {% elif q.question_type == 'text' %}
+            <span style="font-size:13px; color:var(--text-secondary);">
+                {{ q.comment_count }} {{ 'تعليق - راجع قسم ملخص التعليقات تحت' if lang == 'ar' else 'comments - see Comments Summary below' }}
+            </span>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-center py-3" style="color:var(--text-muted);">{{ 'لا توجد أسئلة في هذا الاستبيان' if lang == 'ar' else 'No questions in this survey' }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Comments Summary -->
+<div class="cp-card animate-in">
+    <div class="cp-card-header"><h5><i class="fas fa-comment-dots me-2"></i>{{ 'ملخص التعليقات' if lang == 'ar' else 'Comments Summary' }}</h5></div>
+    <div class="cp-card-body">
+        {% if comments %}
+        {% for c in comments %}
+        <div class="mb-3">
+            <div style="font-weight:600; font-size:13px; margin-bottom:6px;">
+                {{ c.text_ar if lang == 'ar' else c.text_en }}
+                <span class="badge" style="background:rgba(27,58,107,.08); color:var(--nbe-navy);">{{ c.count }}</span>
+            </div>
+            <div style="max-height:180px; overflow-y:auto; background:var(--bg-light); border-radius:8px; padding:10px;">
+                {% for comment in c.comments[:20] %}
+                <div style="font-size:13px; padding:6px 0; border-bottom:1px solid var(--border-color);">{{ comment }}</div>
+                {% endfor %}
+                {% if c.comments|length > 20 %}
+                <div style="font-size:11px; color:var(--text-muted); padding-top:6px;">
+                    {{ '+ %d تعليق آخر' % (c.comments|length - 20) if lang == 'ar' else '+ %d more' % (c.comments|length - 20) }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-center py-3" style="color:var(--text-muted);">{{ 'لا توجد تعليقات نصية بعد' if lang == 'ar' else 'No text comments yet' }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const navy = '#1b3a6b', gold = '#c8a951', green = '#22c55e', red = '#c41230', purple = '#8b5cf6';
+const palette = [navy, gold, green, red, purple, '#0ea5e9', '#f97316'];
+
+{% if dept_stats %}
+new Chart(document.getElementById('deptChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ (dept_stats|map(attribute=(lang=='ar' and 'department_name_ar' or 'department_name_en'))|list) | tojson }},
+        datasets: [{
+            label: '{{ "التقييم" if lang == "ar" else "Score" }}',
+            data: {{ dept_stats|map(attribute='avg_score_5')|list | tojson }},
+            backgroundColor: navy, borderRadius: 6,
+        }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 5 } } }
+});
+{% endif %}
+
+{% for q in question_stats %}
+{% if q.question_type == 'rating' %}
+new Chart(document.getElementById('qchart_{{ q.question_id }}'), {
+    type: 'bar',
+    data: {
+        labels: {{ range(rating_scale_min, rating_scale_max + 1)|list | tojson }},
+        datasets: [{ data: {{ q.distribution.values()|list | tojson }}, backgroundColor: gold, borderRadius: 4 }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+{% elif q.question_type in ('single_choice', 'yes_no', 'multiple_choice') %}
+new Chart(document.getElementById('qchart_{{ q.question_id }}'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ q.distribution|map(attribute='option')|list | tojson }},
+        datasets: [{ data: {{ q.distribution|map(attribute='count')|list | tojson }}, backgroundColor: palette }]
+    },
+    options: { plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } } }
+});
+{% endif %}
+{% endfor %}
+</script>
+{% endblock %}
